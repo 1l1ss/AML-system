@@ -1,5 +1,24 @@
 # HackAlem AI - «Граф денег»
 
+[![tests](https://github.com/1l1ss/AML-system/actions/workflows/tests.yml/badge.svg)](https://github.com/1l1ss/AML-system/actions/workflows/tests.yml)
+
+<details>
+<summary><b>In English</b></summary>
+
+**Graph Money** is a local research dashboard for anti-money-laundering (AML) analysts, built by team Those Dudes for the HackAlem AI hackathon. It takes three Parquet files (nodes, edges, transactions) and builds a directed, weighted transaction graph. Each account gets a structural role (consolidator, transit, distributor, terminal, coordinator or peripheral) with a confidence score and the numbers behind it. Accounts are grouped into Louvain clusters and ranked into a review queue. Results open in an interactive dashboard and export as three CSV files.
+
+An optional OpenAI agent writes a structured explanation for each account. It never changes roles or scores. Roles, clusters and priority are hypotheses for an analyst to check, not findings of guilt.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run_project.py --open   # opens http://127.0.0.1:8765/
+```
+
+Stack: Python, pandas, NetworkX, SciPy, PyArrow; plain HTML/CSS/JS dashboard; OpenAI Agents SDK (optional). The rest of this README is in Russian.
+
+</details>
+
 Команда: **Those Dudes**. [GitHub-репозиторий команды](https://github.com/BAITC-Hacks/hack-7b9005a5-those-dudes).
 
 Локальная исследовательская панель для AML-аналитика: восстанавливает гипотезы о структурных ролях участников транзакционной сети, выделяет кластеры и формирует очередь узлов для проверки. На входе - три файла Parquet, на выходе - интерактивный dashboard и три обязательных CSV.
@@ -153,7 +172,7 @@ OPENAI_TIMEOUT_SECONDS=45
 
 После установки дополнительных зависимостей перезапустите сервер. Ключ и модель перечитываются при следующем запросе; переменные окружения имеют приоритет над `.env`. Модель должна быть доступна вашему API-аккаунту и поддерживать используемую схему ответа.
 
-По умолчанию `.gitignore` исключает `.env` и `runtime/`; для обычной передачи проекта используйте пустой [.env.example](.env.example). **Исключение этой закрытой поставки: по явному подтверждению владельца `.env` с API-ключом включён в Git.** Он доступен участникам репозитория и сохраняется в истории; `.gitignore` не защищает уже отслеживаемый файл. Перед расширением доступа или открытой публикацией отзовите этот ключ и настройте личные ключи вне Git. В приложении ключ используется только backend. Ошибки API показываются явно, без подмены ответа локальным текстом.
+`.gitignore` исключает `.env` и `runtime/`, поэтому ключ остаётся только на вашем компьютере; в репозитории хранится лишь пустой шаблон [.env.example](.env.example). `.gitignore` не защищает уже отслеживаемый файл: если `.env` попал в Git, удалите его из индекса (`git rm --cached .env`) и отзовите ключ, потому что он остаётся в истории. В приложении ключ используется только backend. Ошибки API показываются явно, без подмены ответа локальным текстом.
 
 В подготовленном рабочем каталоге есть `.venv-ai`; это локальное окружение, не часть поставки. Его можно использовать вместо `.venv`, если зависимости уже установлены.
 
@@ -190,7 +209,7 @@ python -m agent_app.main query "покажи топ 10 кандидатов"
 ```powershell
 python -m unittest discover -s tests -v
 python -m unittest discover -s agent_app/tests -v
-node --test dashboard/network_regression.test.cjs dashboard/upload_regression.test.cjs dashboard/narratives_regression.test.cjs dashboard/assistant_regression.test.cjs
+node --test dashboard/network_regression.test.cjs dashboard/upload_regression.test.cjs dashboard/narratives_regression.test.cjs dashboard/assistant_regression.test.cjs dashboard/navigation_regression.test.cjs
 python agent_app/evals/run_local.py
 python dashboard/smoke_test.py
 python scripts/verify_feedback.py --out output
@@ -198,7 +217,7 @@ python scripts/verify_feedback.py --out output
 
 Для полной проверки SDK установите `requirements-ai.txt`; иначе SDK-зависимые тесты могут быть пропущены. Реальный ключ тестам не нужен: вызовы модели подменяются. Регрессии включают точную конкурсную схему, временные циклы с поздним стартом, фильтр FIFO, несколько gid, поиск неизвестного узла, границу 200/201 слов и сохранение длинных API-абзацев в расширенном CSV/ZIP. Отдельно предусмотрены 7 offline evals и smoke test сборки dashboard. `verify_feedback.py` независимо перебирает состояния дат циклов, сверяет каждый узел и проверяет выбор ролей по общей трассе; это не оценка accuracy без меток.
 
-После исправлений по отзыву 23.09.2026 рабочий `output/` пересчитан за **14,425 с**, с `status=ok` и успешной валидацией: Python 3.12.14, pandas 2.3.3, NetworkX 3.7, NumPy 2.5.3. Это время pipeline без установки пакетов, сборки интерфейса и API. Проверено **178 тестов** плюс 7 offline evals и smoke test. Предыдущие результаты сохранены в `runtime/before-feedback-20260923-172819/`; прежний контрольный прогон в том же окружении — `tmp/readme-verification/`. Скорость и численные результаты на другом окружении могут отличаться. Подробности и дельты: [отчёт об исправлениях](docs/feedback_fixes.md).
+После исправлений по отзыву 23.09.2026 рабочий `output/` пересчитан за **14,425 с**, с `status=ok` и успешной валидацией: Python 3.12.14, pandas 2.3.3, NetworkX 3.7, NumPy 2.5.3. Это время pipeline без установки пакетов, сборки интерфейса и API. Проверено **178 тестов** плюс 7 offline evals и smoke test. Предыдущие результаты сохранены в `runtime/before-feedback-20260923-172819/`; прежний контрольный прогон в том же окружении — `tmp/readme-verification/`. Оба каталога локальные и в репозиторий не входят. Скорость и численные результаты на другом окружении могут отличаться. Подробности и дельты: [отчёт об исправлениях](docs/feedback_fixes.md).
 
 ## 7. Данные и внешние интеграции
 
